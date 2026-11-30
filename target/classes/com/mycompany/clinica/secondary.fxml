@@ -32,7 +32,7 @@
       <TextField fx:id="otroField" promptText="Especifica el motivo..." maxWidth="280.0" visible="false" managed="false" />
 
       <Label text="Citas disponibles:" />
-      <ComboBox fx:id="citaComboBox" promptText="Seleccionar una cita" prefWidth="280.0" />
+      <ComboBox fx:id="citaComboBox" promptText="Selecciona un animal y un motivo" prefWidth="280.0" />
 
       <Label fx:id="statusLabel" text="" wrapText="true" />
 

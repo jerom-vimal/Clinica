@@ -63,6 +63,10 @@ public class SecondaryController {
         });
         animalComboBox.setCellFactory(listView -> crearCeldaAnimal());
         animalComboBox.setButtonCell(crearCeldaAnimal());
+        motivoComboBox.setCellFactory(listView -> crearCeldaMotivo());
+        motivoComboBox.setButtonCell(crearCeldaMotivo());
+        citaComboBox.setCellFactory(listView -> crearCeldaCita());
+        citaComboBox.setButtonCell(crearCeldaCita());
         cargarAnimales();
         cargarCitasUsuario();
         actualizarCitasDisponibles();
@@ -74,6 +78,26 @@ public class SecondaryController {
             protected void updateItem(Animal animal, boolean empty) {
                 super.updateItem(animal, empty);
                 setText(empty || animal == null ? null : animal.getNombre());
+            }
+        };
+    }
+
+    private ListCell<Motivo> crearCeldaMotivo() {
+        return new ListCell<Motivo>() {
+            @Override
+            protected void updateItem(Motivo motivo, boolean empty) {
+                super.updateItem(motivo, empty);
+                setText(empty || motivo == null ? null : motivo.getDenominacacion());
+            }
+        };
+    }
+
+    private ListCell<Cita> crearCeldaCita() {
+        return new ListCell<Cita>() {
+            @Override
+            protected void updateItem(Cita cita, boolean empty) {
+                super.updateItem(cita, empty);
+                setText(empty || cita == null ? null : cita.getFecha_hora());
             }
         };
     }
@@ -105,10 +129,15 @@ public class SecondaryController {
         Motivo motivo = motivoComboBox.getValue();
 
         if (animal == null || motivo == null) {
+            citaComboBox.setPromptText("Selecciona un animal y un motivo");
             return;
         }
 
-        citaComboBox.getItems().setAll(obtenerCitasDisponibles(animal, motivo));
+        List<Cita> citas = obtenerCitasDisponibles(animal, motivo);
+        citaComboBox.getItems().setAll(citas);
+        citaComboBox.setPromptText(
+                citas.isEmpty() ? "No hay citas disponibles" : "Seleccionar una cita"
+        );
     }
 
     private List<Cita> obtenerCitasDisponibles(Animal animal, Motivo motivo) {
@@ -119,7 +148,7 @@ public class SecondaryController {
             Statement cmd = cnx.createStatement();
             String sql = "SELECT id_cita, fecha_hora, status, id_animal, id_veto, id_motivo FROM Cita "
                     + "WHERE (id_motivo = " + motivo.getId_motivo() + " OR id_motivo IS NULL)"
-                    + " AND status = 'Disponible' "
+                    + " AND LOWER(TRIM(status)) = 'disponible' "
                     + "AND (id_animal = 0 OR id_animal IS NULL OR id_animal = " + animal.getId_animal() + ")";
             ResultSet rst = cmd.executeQuery(sql);
             while (rst.next()) {
@@ -137,6 +166,7 @@ public class SecondaryController {
             cnx.close();
         } catch (Exception ex) {
             System.err.println(ex.getMessage());
+            statusLabel.setText("No se pudieron cargar las citas disponibles.");
         }
         return lista;
     }
