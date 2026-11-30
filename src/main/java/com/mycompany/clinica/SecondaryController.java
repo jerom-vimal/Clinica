@@ -61,9 +61,21 @@ public class SecondaryController {
                         : cita.getFecha_hora() + " - " + cita.getStatud());
             }
         });
+        animalComboBox.setCellFactory(listView -> crearCeldaAnimal());
+        animalComboBox.setButtonCell(crearCeldaAnimal());
         cargarAnimales();
         cargarCitasUsuario();
         actualizarCitasDisponibles();
+    }
+
+    private ListCell<Animal> crearCeldaAnimal() {
+        return new ListCell<Animal>() {
+            @Override
+            protected void updateItem(Animal animal, boolean empty) {
+                super.updateItem(animal, empty);
+                setText(empty || animal == null ? null : animal.getNombre());
+            }
+        };
     }
 
 
