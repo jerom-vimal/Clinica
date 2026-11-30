@@ -116,8 +116,30 @@ public class SecondaryController {
         return lista;
     }
 
-    @FXML 
-    public List<Cita> obtenerCitasDeUsuario(int idUsuario) {
+    @FXML
+    private void handleVerCitas() {
+        if (usuarioConectado == null) {
+            statusLabel.setText("No hay un usuario conectado.");
+            return;
+        }
+
+        List<Cita> citas = obtenerCitasDeUsuario(usuarioConectado.getId_usuario());
+        if (citas.isEmpty()) {
+            statusLabel.setText("No tienes citas registradas.");
+            return;
+        }
+
+        StringBuilder texto = new StringBuilder("Tus citas:\n");
+        for (Cita cita : citas) {
+            texto.append(cita.getFecha_hora())
+                    .append(" - ")
+                    .append(cita.getStatud())
+                    .append('\n');
+        }
+        statusLabel.setText(texto.toString().trim());
+    }
+
+    private List<Cita> obtenerCitasDeUsuario(int idUsuario) {
         List<Cita> lista = new ArrayList<>();
         List<Animal> animales = gestorClinica.obtenerAnimalesDeUsuario(idUsuario);
         if (animales.isEmpty()) {
