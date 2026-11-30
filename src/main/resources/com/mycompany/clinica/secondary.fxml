@@ -24,10 +24,10 @@
       <ListView fx:id="misCitasListView" prefWidth="360.0" prefHeight="75.0" />
 
       <Label text="Tu animal:" />
-      <ComboBox fx:id="animalComboBox" promptText="Seleccionar un animal" prefWidth="280.0" onAction="#handleFiltroChange" />
+      <ComboBox fx:id="animalComboBox" promptText="Seleccionar un animal" prefWidth="280.0" onAction="#handleAnimalChange" />
 
       <Label text="Motivo:" />
-      <ComboBox fx:id="motivoComboBox" promptText="Seleccionar un motivo" prefWidth="280.0" onAction="#handleFiltroChange" />
+      <ComboBox fx:id="motivoComboBox" promptText="Seleccionar un motivo" prefWidth="280.0" onAction="#handleMotivoChange" />
 
       <TextField fx:id="otroField" promptText="Especifica el motivo..." maxWidth="280.0" visible="false" managed="false" />
 

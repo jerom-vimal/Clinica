@@ -120,7 +120,12 @@ public class SecondaryController {
     }
 
     @FXML
-    private void handleFiltroChange() {
+    private void handleAnimalChange() {
+        actualizarCitasDisponibles();
+    }
+
+    @FXML
+    private void handleMotivoChange() {
         Motivo motivoSeleccionado = motivoComboBox.getValue();
         boolean esOtro = motivoSeleccionado != null && "Otro".equalsIgnoreCase(motivoSeleccionado.getDenominacacion());
         otroField.setVisible(esOtro);
