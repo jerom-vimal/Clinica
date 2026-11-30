@@ -112,6 +112,45 @@ public class SecondaryController {
         return lista;
     }
 
+    public List<Cita> obtenerCitasDeUsuario(int idUsuario) {
+        List<Cita> lista = new ArrayList<>();
+        List<Animal> animales = gestorClinica.obtenerAnimalesDeUsuario(idUsuario);
+        if (animales.isEmpty()) {
+            return lista;
+        }
+        try {
+            Class.forName("org.sqlite.JDBC");
+            Connection cnx = DriverManager.getConnection(DB_URL);
+            Statement cmd = cnx.createStatement();
+            StringBuilder animalIds = new StringBuilder();
+            for (Animal animal : animales) {
+                if (animalIds.length() > 0) {
+                    animalIds.append(",");
+                }
+                animalIds.append(animal.getId_animal());
+            }
+            String sql = "SELECT id_cita, fecha_hora, status, id_animal, id_veto, id_motivo FROM Cita "
+                    + "WHERE id_animal IN (" + animalIds.toString() + ")";
+            ResultSet rst = cmd.executeQuery(sql);
+            while (rst.next()) {
+                lista.add(new Cita(
+                    rst.getInt("id_cita"),
+                    rst.getString("fecha_hora"),
+                    rst.getString("status"),
+                    rst.getInt("id_animal"),
+                    rst.getInt("id_veto"),
+                    rst.getInt("id_motivo")
+                ));
+            }
+            rst.close();
+            cmd.close();
+            cnx.close();
+        } catch (Exception ex) {
+            System.err.println(ex.getMessage());
+        }
+        return lista;
+    }
+
     @FXML
     private void handleConfirmCita() {
         Animal animal = animalComboBox.getValue();
