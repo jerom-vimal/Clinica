@@ -22,6 +22,7 @@ public class PrimaryController {
         Usuario user = gestor.autenticar(email, password);
 
         if (user != null) {
+            GestorClinica.setUsuarioConectado(user);
             App.setRoot("secondary");
         } else {
             errorLabel.setText("Email ou mot de passe incorrect.");

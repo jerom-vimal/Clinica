@@ -22,9 +22,19 @@ public class GestorClinica {
     private static final String DB_URL = "jdbc:sqlite:C:" + "\\Users\\robin\\OneDrive\\Documents\\robin\\5if\\prog_orientada_objeto\\proyecto\\base.db";
 
     private List<Usuario> usuarios = new ArrayList<>();
+    
+    private static Usuario usuarioConectado;
 
+    public static Usuario getUsuarioConectado() {
+        return usuarioConectado;
+    }
+
+    public static void setUsuarioConectado(Usuario u) {
+        usuarioConectado = u;
+    }
+    
     public GestorClinica() {
-        cargarUsuariosDepuisBase();
+        cargarUsuariosDeBase();
     }
 
     private Connection abrirConexion() {
@@ -38,7 +48,7 @@ public class GestorClinica {
         return cnx;
     }
 
-    public void cargarUsuariosDepuisBase() {
+    public void cargarUsuariosDeBase() {
         usuarios.clear();
         Connection cnx = abrirConexion();
         if (cnx == null) {
@@ -147,33 +157,6 @@ public class GestorClinica {
         return lista;
     }
 
-    public List<Cita> obtenerCitas() {
-        List<Cita> lista = new ArrayList<>();
-        Connection cnx = abrirConexion();
-        if (cnx == null) {
-            return lista;
-        }
-        try {
-            Statement cmd = cnx.createStatement();
-            ResultSet rst = cmd.executeQuery("SELECT id_cita, fecha_ahora, status, id_animal, id_veto, id_motivo FROM Cita");
-            while (rst.next()) {
-                lista.add(new Cita(
-                    rst.getInt("id_cita"),
-                    rst.getString("fecha_ahora"),
-                    rst.getString("status"),
-                    rst.getInt("id_animal"),
-                    rst.getInt("id_veto"),
-                    rst.getInt("id_motivo")
-                ));
-            }
-            rst.close();
-            cmd.close();
-            cnx.close();
-        } catch (Exception ex) {
-            System.err.println(ex.getMessage());
-        }
-        return lista;
-    }
 
     public Usuario autenticar(String email, String contrasenaEnClair) {
         String hashSaisi = toMD5(contrasenaEnClair);

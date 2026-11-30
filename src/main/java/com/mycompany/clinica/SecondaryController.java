@@ -10,19 +10,15 @@ import java.util.List;
 import javafx.fxml.FXML;
 import javafx.scene.control.Button;
 import javafx.scene.control.ComboBox;
-import javafx.scene.control.DatePicker;
 import javafx.scene.control.Label;
 import javafx.scene.control.TextField;
 
 public class SecondaryController {
 
-    private static final String DB_URL = "jdbc:sqlite:C:" + "\\Users\\robin\\OneDrive\\Documents\\robin\\5if\\prog_orientada_objeto\\proyecto\\base.db";
+    private static final String DB_URL = "jdbc:sqlite:C:\\Users\\robin\\OneDrive\\Documents\\robin\\5if\\prog_orientada_objeto\\proyecto\\base.db";
 
     @FXML
     private ComboBox<Animal> animalComboBox;
-
-    @FXML
-    private ComboBox<Cita> citaComboBox;
 
     @FXML
     private ComboBox<Motivo> motivoComboBox;
@@ -31,13 +27,7 @@ public class SecondaryController {
     private TextField otroField;
 
     @FXML
-    private ComboBox<Usuario> vetoComboBox;
-
-    @FXML
-    private DatePicker datePicker;
-
-    @FXML
-    private ComboBox<String> horaComboBox;
+    private ComboBox<Cita> citaComboBox;
 
     @FXML
     private Label statusLabel;
@@ -53,17 +43,14 @@ public class SecondaryController {
 
     @FXML
     public void initialize() {
-        cargarDatos();
+        motivoComboBox.getItems().setAll(gestorClinica.obtenerMotivos());
+        this.usuarioConectado = GestorClinica.getUsuarioConectado();
+        cargarAnimales();
+        actualizarCitasDisponibles();
     }
 
-    public void setUsuarioConectado(Usuario usuario) {
-        this.usuarioConectado = usuario;
-        cargarDatos();
-    }
 
-    private void cargarDatos() {
-        citaComboBox.getItems().setAll(obtenerCitasEnBase());
-
+    private void cargarAnimales() {
         if (usuarioConectado != null) {
             animalComboBox.getItems().setAll(
                 gestorClinica.obtenerAnimalesDeUsuario(usuarioConectado.getId_usuario())
@@ -71,15 +58,41 @@ public class SecondaryController {
         }
     }
 
-    private List<Cita> obtenerCitasEnBase() {
+    @FXML
+    private void handleFiltroChange() {
+        Motivo motivoSeleccionado = motivoComboBox.getValue();
+        boolean esOtro = motivoSeleccionado != null && "Otro".equalsIgnoreCase(motivoSeleccionado.getDenominacacion());
+        otroField.setVisible(esOtro);
+        otroField.setManaged(esOtro);
+        if (!esOtro) {
+            otroField.clear();
+        }
+        actualizarCitasDisponibles();
+    }
+
+    private void actualizarCitasDisponibles() {
+        citaComboBox.getItems().clear();
+        Animal animal = animalComboBox.getValue();
+        Motivo motivo = motivoComboBox.getValue();
+
+        if (animal == null || motivo == null) {
+            return;
+        }
+
+        citaComboBox.getItems().setAll(obtenerCitasDisponibles(animal, motivo));
+    }
+
+    private List<Cita> obtenerCitasDisponibles(Animal animal, Motivo motivo) {
         List<Cita> lista = new ArrayList<>();
         try {
             Class.forName("org.sqlite.JDBC");
             Connection cnx = DriverManager.getConnection(DB_URL);
             Statement cmd = cnx.createStatement();
-            ResultSet rst = cmd.executeQuery(
-                "SELECT id_cita, fecha_hora, status, id_animal, id_veto, id_motivo FROM Cita"
-            );
+            String sql = "SELECT id_cita, fecha_hora, status, id_animal, id_veto, id_motivo FROM Cita "
+                    + "WHERE (id_motivo = " + motivo.getId_motivo() + " OR id_motivo IS NULL)"
+                    + " AND status = 'Disponible' "
+                    + "AND (id_animal = 0 OR id_animal IS NULL OR id_animal = " + animal.getId_animal() + ")";
+            ResultSet rst = cmd.executeQuery(sql);
             while (rst.next()) {
                 lista.add(new Cita(
                     rst.getInt("id_cita"),
@@ -100,26 +113,18 @@ public class SecondaryController {
     }
 
     @FXML
-    private void handleMotivoChange() {
-        if (motivoComboBox == null || otroField == null) {
+    private void handleConfirmCita() {
+        Animal animal = animalComboBox.getValue();
+        Motivo motivo = motivoComboBox.getValue();
+        Cita cita = citaComboBox.getValue();
+
+        if (animal == null || motivo == null || cita == null) {
+            statusLabel.setText("Selecciona un animal, un motivo y una cita.");
             return;
         }
-        Motivo seleccionado = motivoComboBox.getValue();
-        boolean esOtro = seleccionado != null && "Otro".equalsIgnoreCase(seleccionado.getDenominacacion());
-        otroField.setVisible(esOtro);
-        otroField.setManaged(esOtro);
-        if (!esOtro) {
-            otroField.clear();
-        }
-    }
 
-    @FXML
-    private void handleConfirmCita() {
-        Cita citaSeleccionada = citaComboBox.getValue();
-        Animal animalSeleccionado = animalComboBox.getValue();
-
-        if (citaSeleccionada == null || animalSeleccionado == null) {
-            statusLabel.setText("Selecciona una cita y un animal.");
+        if (otroField.isVisible() && otroField.getText().trim().isEmpty()) {
+            statusLabel.setText("Especifica el motivo.");
             return;
         }
 
@@ -127,17 +132,17 @@ public class SecondaryController {
             Class.forName("org.sqlite.JDBC");
             Connection cnx = DriverManager.getConnection(DB_URL);
             Statement cmd = cnx.createStatement();
-            String sql = "UPDATE Cita SET id_animal = " + animalSeleccionado.getId_animal()
-                    + " WHERE id_cita = " + citaSeleccionada.getId_cita();
+            String sql = "UPDATE Cita SET id_animal = " + animal.getId_animal()
+                    + ", status = 'Programada' WHERE id_cita = " + cita.getId_cita();
             cmd.executeUpdate(sql);
             cmd.close();
             cnx.close();
 
-            statusLabel.setText("Cita #" + citaSeleccionada.getId_cita() + " asignada a " + animalSeleccionado.getNombre() + ".");
-            citaComboBox.getItems().setAll(obtenerCitasEnBase());
+            statusLabel.setText("Cita reservada para " + animal.getNombre() + ".");
+            actualizarCitasDisponibles();
         } catch (Exception ex) {
             System.err.println(ex.getMessage());
-            statusLabel.setText("Error al actualizar la cita.");
+            statusLabel.setText("Error al reservar la cita.");
         }
     }
 
