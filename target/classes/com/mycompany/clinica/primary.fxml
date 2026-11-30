@@ -9,23 +9,22 @@
 <?import javafx.scene.text.Font?>
 
 
-
 <VBox alignment="CENTER" spacing="15.0" prefWidth="400.0" prefHeight="350.0"
       xmlns="http://javafx.com/javafx/8.0.171" xmlns:fx="http://javafx.com/fxml/1"
       fx:controller="com.mycompany.clinica.PrimaryController">
    <children>
-      <Label text="Clinique Vétérinaire - Connexion">
+      <Label text="Clínica Veterinaria Iniciar sesión">
          <font>
             <Font name="System Bold" size="18.0" />
          </font>
       </Label>
 
-      <TextField fx:id="emailField" promptText="Email" maxWidth="250.0" />
-      <PasswordField fx:id="passwordField" promptText="password" maxWidth="250.0" />
+      <TextField fx:id="emailField" promptText="Correo electrónico" maxWidth="250.0" />
+      <PasswordField fx:id="passwordField" promptText="Contraseña" maxWidth="250.0" />
 
       <Label fx:id="errorLabel" text="" textFill="RED" />
 
-      <Button fx:id="loginButton" text="Se connecter" onAction="#handleLogin" prefWidth="150.0" />
+      <Button fx:id="loginButton" text="Iniciar sesión" onAction="#handleLogin" prefWidth="150.0" />
    </children>
    <padding>
       <Insets bottom="20.0" left="20.0" right="20.0" top="20.0" />
