@@ -39,6 +39,9 @@ public class SecondaryController {
     @FXML
     private Button logoutButton;
 
+    @FXML
+    private Button VerCitas;
+
     private GestorClinica gestorClinica = new GestorClinica();
     private Usuario usuarioConectado;
 
@@ -113,6 +116,7 @@ public class SecondaryController {
         return lista;
     }
 
+    @FXML 
     public List<Cita> obtenerCitasDeUsuario(int idUsuario) {
         List<Cita> lista = new ArrayList<>();
         List<Animal> animales = gestorClinica.obtenerAnimalesDeUsuario(idUsuario);
