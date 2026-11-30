@@ -12,6 +12,8 @@ import javafx.fxml.FXML;
 import javafx.scene.control.Button;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
+import javafx.scene.control.ListCell;
+import javafx.scene.control.ListView;
 import javafx.scene.control.TextField;
 
 public class SecondaryController {
@@ -31,6 +33,9 @@ public class SecondaryController {
     private ComboBox<Cita> citaComboBox;
 
     @FXML
+    private ListView<Cita> misCitasListView;
+
+    @FXML
     private Label statusLabel;
 
     @FXML
@@ -39,9 +44,6 @@ public class SecondaryController {
     @FXML
     private Button logoutButton;
 
-    @FXML
-    private Button VerCitas;
-
     private GestorClinica gestorClinica = new GestorClinica();
     private Usuario usuarioConectado;
 
@@ -49,7 +51,18 @@ public class SecondaryController {
     public void initialize() {
         motivoComboBox.getItems().setAll(gestorClinica.obtenerMotivos());
         this.usuarioConectado = GestorClinica.getUsuarioConectado();
+        misCitasListView.setPlaceholder(new Label("No tienes citas registradas."));
+        misCitasListView.setCellFactory(listView -> new ListCell<Cita>() {
+            @Override
+            protected void updateItem(Cita cita, boolean empty) {
+                super.updateItem(cita, empty);
+                setText(empty || cita == null
+                        ? null
+                        : cita.getFecha_hora() + " - " + cita.getStatud());
+            }
+        });
         cargarAnimales();
+        cargarCitasUsuario();
         actualizarCitasDisponibles();
     }
 
@@ -116,27 +129,12 @@ public class SecondaryController {
         return lista;
     }
 
-    @FXML
-    private void handleVerCitas() {
-        if (usuarioConectado == null) {
-            statusLabel.setText("No hay un usuario conectado.");
-            return;
+    private void cargarCitasUsuario() {
+        if (usuarioConectado != null) {
+            misCitasListView.getItems().setAll(
+                    obtenerCitasDeUsuario(usuarioConectado.getId_usuario())
+            );
         }
-
-        List<Cita> citas = obtenerCitasDeUsuario(usuarioConectado.getId_usuario());
-        if (citas.isEmpty()) {
-            statusLabel.setText("No tienes citas registradas.");
-            return;
-        }
-
-        StringBuilder texto = new StringBuilder("Tus citas:\n");
-        for (Cita cita : citas) {
-            texto.append(cita.getFecha_hora())
-                    .append(" - ")
-                    .append(cita.getStatud())
-                    .append('\n');
-        }
-        statusLabel.setText(texto.toString().trim());
     }
 
     private List<Cita> obtenerCitasDeUsuario(int idUsuario) {
@@ -204,6 +202,7 @@ public class SecondaryController {
             cmd.close();
             cnx.close();
 
+            cargarCitasUsuario();
             statusLabel.setText("Cita reservada para " + animal.getNombre() + ".");
             actualizarCitasDisponibles();
         } catch (Exception ex) {
