@@ -23,7 +23,13 @@ public class PrimaryController {
 
         if (user != null) {
             GestorClinica.setUsuarioConectado(user);
-            App.setRoot("secondary");
+            if (user.getRol() == "cliente") {
+                App.setRoot("secondary");
+            }
+            else if (user.getRol() == "veterinario") {
+                App.setRoot("veterinario");
+            }
+
         } else {
             errorLabel.setText("Email ou mot de passe incorrect.");
         }

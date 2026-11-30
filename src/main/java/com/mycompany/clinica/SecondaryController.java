@@ -53,28 +53,25 @@ public class SecondaryController {
 
     @FXML
     public void initialize() {
-        motivoComboBox.getItems().setAll(gestorClinica.obtenerMotivos());
         this.usuarioConectado = GestorClinica.getUsuarioConectado();
+        
         misCitasListView.setPlaceholder(new Label("No tienes citas registradas."));
-        misCitasListView.setCellFactory(listView -> new ListCell<Cita>() {
-            @Override
-            protected void updateItem(Cita cita, boolean empty) {
-                super.updateItem(cita, empty);
-                setText(empty || cita == null
-                        ? null
-                        : cita.getFecha_hora() + " - " + cita.getStatud());
-            }
-        });
+        misCitasListView.setCellFactory(listView -> crearCeldaMisCitas());
         misCitasListView.getSelectionModel().selectedItemProperty().addListener(
                 (observable, citaAnterior, citaSeleccionada) ->
                         cancelButton.setDisable(!esProgramada(citaSeleccionada))
         );
+
         animalComboBox.setCellFactory(listView -> crearCeldaAnimal());
         animalComboBox.setButtonCell(crearCeldaAnimal());
+
         motivoComboBox.setCellFactory(listView -> crearCeldaMotivo());
         motivoComboBox.setButtonCell(crearCeldaMotivo());
+        motivoComboBox.getItems().setAll(gestorClinica.obtenerMotivos());
+
         citaComboBox.setCellFactory(listView -> crearCeldaCita());
         citaComboBox.setButtonCell(crearCeldaCita());
+
         cargarAnimales();
         cargarCitasUsuario();
         actualizarCitasDisponibles();
@@ -85,7 +82,11 @@ public class SecondaryController {
             @Override
             protected void updateItem(Animal animal, boolean empty) {
                 super.updateItem(animal, empty);
-                setText(empty || animal == null ? null : animal.getNombre());
+                if (empty || animal == null) {
+                    setText(null);
+                } else {
+                    setText(animal.getNombre());
+                }
             }
         };
     }
@@ -95,7 +96,11 @@ public class SecondaryController {
             @Override
             protected void updateItem(Motivo motivo, boolean empty) {
                 super.updateItem(motivo, empty);
-                setText(empty || motivo == null ? null : motivo.getDenominacacion());
+                if (empty || motivo == null) {
+                    setText(null);
+                } else {
+                    setText(motivo.getDenominacacion());
+                }
             }
         };
     }
@@ -105,7 +110,25 @@ public class SecondaryController {
             @Override
             protected void updateItem(Cita cita, boolean empty) {
                 super.updateItem(cita, empty);
-                setText(empty || cita == null ? null : cita.getFecha_hora());
+                if (empty || cita == null) {
+                    setText(null);
+                } else {
+                    setText(cita.getFecha_hora());
+                }
+            }
+        };
+    }
+
+    private ListCell<Cita> crearCeldaMisCitas() {
+        return new ListCell<Cita>() {
+            @Override
+            protected void updateItem(Cita cita, boolean empty) {
+                super.updateItem(cita, empty);
+                if (empty || cita == null) {
+                    setText(null);
+                } else {
+                    setText(cita.getFecha_hora() + " - " + cita.getStatud());
+                }
             }
         };
     }
@@ -115,6 +138,14 @@ public class SecondaryController {
         if (usuarioConectado != null) {
             animalComboBox.getItems().setAll(
                 gestorClinica.obtenerAnimalesDeUsuario(usuarioConectado.getId_usuario())
+            );
+        }
+    }
+
+    private void cargarCitasUsuario() {
+        if (usuarioConectado != null) {
+            misCitasListView.getItems().setAll(
+                    obtenerCitasDeUsuario(usuarioConectado.getId_usuario())
             );
         }
     }
@@ -150,9 +181,11 @@ public class SecondaryController {
 
         List<Cita> citas = obtenerCitasDisponibles(animal, motivo);
         citaComboBox.getItems().setAll(citas);
-        citaComboBox.setPromptText(
-                citas.isEmpty() ? "No hay citas disponibles" : "Seleccionar una cita"
-        );
+        if (citas.isEmpty()) {
+            citaComboBox.setPromptText("No hay citas disponibles");
+        } else {
+            citaComboBox.setPromptText("Seleccionar una cita");
+        }
     }
 
     private List<Cita> obtenerCitasDisponibles(Animal animal, Motivo motivo) {
@@ -186,13 +219,6 @@ public class SecondaryController {
         return lista;
     }
 
-    private void cargarCitasUsuario() {
-        if (usuarioConectado != null) {
-            misCitasListView.getItems().setAll(
-                    obtenerCitasDeUsuario(usuarioConectado.getId_usuario())
-            );
-        }
-    }
 
     private List<Cita> obtenerCitasDeUsuario(int idUsuario) {
         List<Cita> lista = new ArrayList<>();
