@@ -16,7 +16,7 @@ import javafx.scene.control.TextField;
 
 public class SecondaryController {
 
-    private static final String DB_URL = "jdbc:sqlite:clinica.db";
+    private static final String DB_URL = "jdbc:sqlite:C:" + "\\Users\\robin\\OneDrive\\Documents\\robin\\5if\\prog_orientada_objeto\\proyecto\\base.db";
 
     @FXML
     private ComboBox<Animal> animalComboBox;
@@ -78,12 +78,12 @@ public class SecondaryController {
             Connection cnx = DriverManager.getConnection(DB_URL);
             Statement cmd = cnx.createStatement();
             ResultSet rst = cmd.executeQuery(
-                "SELECT id_cita, fecha_ahora, status, id_animal, id_veto, id_motivo FROM Cita"
+                "SELECT id_cita, fecha_hora, status, id_animal, id_veto, id_motivo FROM Cita"
             );
             while (rst.next()) {
                 lista.add(new Cita(
                     rst.getInt("id_cita"),
-                    rst.getString("fecha_ahora"),
+                    rst.getString("fecha_hora"),
                     rst.getString("status"),
                     rst.getInt("id_animal"),
                     rst.getInt("id_veto"),
