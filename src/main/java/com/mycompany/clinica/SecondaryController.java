@@ -3,6 +3,7 @@ package com.mycompany.clinica;
 import java.io.IOException;
 import java.sql.Connection;
 import java.sql.DriverManager;
+import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.Statement;
 import java.util.ArrayList;
@@ -18,7 +19,7 @@ import javafx.scene.control.TextField;
 
 public class SecondaryController {
 
-    private static final String DB_URL = "jdbc:sqlite:C:\\Users\\jerom\\OneDrive\\Documents\\INSA_COUR\\4IF\\Mexico\\POM\\Proyecto\\Clinica\\base.db";
+    private static final String DB_URL = "jdbc:sqlite:C:\\Users\\robin\\OneDrive\\Documents\\robin\\5if\\prog_orientada_objeto\\proyecto\\Clinica\\base.db";
 
     @FXML
     private ComboBox<Animal> animalComboBox;
@@ -42,6 +43,9 @@ public class SecondaryController {
     private Button confirmButton;
 
     @FXML
+    private Button cancelButton;
+
+    @FXML
     private Button logoutButton;
 
     private GestorClinica gestorClinica = new GestorClinica();
@@ -61,6 +65,10 @@ public class SecondaryController {
                         : cita.getFecha_hora() + " - " + cita.getStatud());
             }
         });
+        misCitasListView.getSelectionModel().selectedItemProperty().addListener(
+                (observable, citaAnterior, citaSeleccionada) ->
+                        cancelButton.setDisable(!esProgramada(citaSeleccionada))
+        );
         animalComboBox.setCellFactory(listView -> crearCeldaAnimal());
         animalComboBox.setButtonCell(crearCeldaAnimal());
         motivoComboBox.setCellFactory(listView -> crearCeldaMotivo());
@@ -127,8 +135,10 @@ public class SecondaryController {
         citaComboBox.getItems().clear();
         Animal animal = animalComboBox.getValue();
         Motivo motivo = motivoComboBox.getValue();
+        boolean filtrosCompletos = animal != null && motivo != null;
+        citaComboBox.setDisable(!filtrosCompletos);
 
-        if (animal == null || motivo == null) {
+        if (!filtrosCompletos) {
             citaComboBox.setPromptText("Selecciona un animal y un motivo");
             return;
         }
@@ -239,6 +249,7 @@ public class SecondaryController {
             Connection cnx = DriverManager.getConnection(DB_URL);
             Statement cmd = cnx.createStatement();
             String sql = "UPDATE Cita SET id_animal = " + animal.getId_animal()
+                    + ", id_motivo = " + motivo.getId_motivo()
                     + ", status = 'Programada' WHERE id_cita = " + cita.getId_cita();
             cmd.executeUpdate(sql);
             cmd.close();
@@ -251,6 +262,38 @@ public class SecondaryController {
             System.err.println(ex.getMessage());
             statusLabel.setText("Error al reservar la cita.");
         }
+    }
+
+    @FXML
+    private void handleCancelCita() {
+        Cita cita = misCitasListView.getSelectionModel().getSelectedItem();
+        if (!esProgramada(cita)) {
+            statusLabel.setText("Selecciona una cita programada para cancelarla.");
+            return;
+        }
+
+        String sql = "UPDATE Cita SET id_animal = NULL, id_motivo = NULL, status = 'Disponible' "
+                + "WHERE id_cita = ? "
+                + "AND LOWER(TRIM(status, char(9) || char(10) || char(13) || ' ')) = 'programada'";
+        try (Connection cnx = DriverManager.getConnection(DB_URL);
+                PreparedStatement cmd = cnx.prepareStatement(sql)) {
+            cmd.setInt(1, cita.getId_cita());
+            if (cmd.executeUpdate() != 1) {
+                statusLabel.setText("La cita ya no está programada y no se pudo cancelar.");
+            } else {
+                statusLabel.setText("Cita cancelada y disponible de nuevo.");
+            }
+            cargarCitasUsuario();
+            actualizarCitasDisponibles();
+        } catch (Exception ex) {
+            System.err.println(ex.getMessage());
+            statusLabel.setText("Error al cancelar la cita.");
+        }
+    }
+
+    private boolean esProgramada(Cita cita) {
+        return cita != null && cita.getStatud() != null
+                && "Programada".equalsIgnoreCase(cita.getStatud().trim());
     }
 
     @FXML
