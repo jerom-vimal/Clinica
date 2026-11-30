@@ -23,10 +23,10 @@ public class PrimaryController {
 
         if (user != null) {
             GestorClinica.setUsuarioConectado(user);
-            if (user.getRol() == "cliente") {
+            if ("cliente".equalsIgnoreCase(user.getRol())) {
                 App.setRoot("secondary");
             }
-            else if (user.getRol() == "veterinario") {
+            else if ("veterinario".equalsIgnoreCase(user.getRol())) {
                 App.setRoot("veterinario");
             }
 

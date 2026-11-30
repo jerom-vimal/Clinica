@@ -2,8 +2,11 @@ com\mycompany\clinica\SecondaryController$3.class
 com\mycompany\clinica\Cita.class
 com\mycompany\clinica\SecondaryController$2.class
 com\mycompany\clinica\SecondaryController.class
+com\mycompany\clinica\VeterinarioController$1.class
 com\mycompany\clinica\SecondaryController$4.class
 com\mycompany\clinica\SecondaryController$1.class
+com\mycompany\clinica\VeterinarioController$CitaVeterinaria.class
+com\mycompany\clinica\VeterinarioController.class
 com\mycompany\clinica\Usuario.class
 com\mycompany\clinica\Animal.class
 module-info.class
