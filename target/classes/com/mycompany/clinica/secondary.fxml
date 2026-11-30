@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.ComboBox?>
+<?import javafx.scene.control.DatePicker?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.VBox?>
+<?import javafx.scene.text.Font?>
+
+<VBox alignment="CENTER" spacing="12.0" prefWidth="450.0" prefHeight="500.0"
+      xmlns="http://javafx.com/javafx/8.0.171" xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="com.mycompany.clinica.SecondaryController">
+   <children>
+      <Label text="Prendre un Rendez-vous">
+         <font>
+            <Font name="System Bold" size="18.0" />
+         </font>
+      </Label>
+
+      <!-- Choix de l'animal -->
+      <Label text="Votre animal :" />
+      <ComboBox fx:id="animalComboBox" promptText="Sélectionner un animal" prefWidth="280.0" />
+
+      <!-- Choix du motif -->
+      <Label text="Motif du rendez-vous :" />
+      <ComboBox fx:id="motivoComboBox" promptText="Sélectionner un motif" prefWidth="280.0" onAction="#handleMotivoChange" />
+
+      <!-- Champ descriptif pour "Otro" (masqué par défaut) -->
+      <TextField fx:id="otroField" promptText="Précisez la raison..." maxWidth="280.0" visible="false" managed="false" />
+
+      <!-- Choix du vétérinaire -->
+      <Label text="Vétérinaire :" />
+      <ComboBox fx:id="vetoComboBox" promptText="Sélectionner un vétérinaire" prefWidth="280.0" />
+
+      <!-- Choix de la date et de l'heure -->
+      <Label text="Date et Heure :" />
+      <HBox alignment="CENTER" spacing="10.0">
+         <children>
+            <DatePicker fx:id="datePicker" promptText="Date" prefWidth="150.0" />
+            <ComboBox fx:id="horaComboBox" promptText="Heure" prefWidth="120.0" />
+         </children>
+      </HBox>
+
+      <!-- Message de confirmation ou d'erreur -->
+      <Label fx:id="statusLabel" text="" />
+
+      <!-- Boutons d'action -->
+      <HBox alignment="CENTER" spacing="15.0">
+         <children>
+            <Button fx:id="confirmButton" text="Confirmer le RDV" onAction="#handleConfirmCita" />
+            <Button fx:id="logoutButton" text="Déconnexion" onAction="#switchToPrimary" />
+         </children>
+      </HBox>
+   </children>
+   <padding>
+      <Insets bottom="20.0" left="20.0" right="20.0" top="20.0" />
+   </padding>
+</VBox>
