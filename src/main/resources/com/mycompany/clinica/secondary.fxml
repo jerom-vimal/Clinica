@@ -48,11 +48,11 @@
                         <VBox spacing="12.0" HBox.hgrow="ALWAYS" styleClass="card">
                            <children>
                               <Label text="01  ANIMAL" styleClass="card-kicker" />
-                              <Label text="Choisir un animal" styleClass="card-title" />
-                              <Label text="Sélectionne l'animal concerné par le rendez-vous."
+                              <Label text="Elegir un animal" styleClass="card-title" />
+                              <Label text="Selecciona el animal que requiere atención."
                                      wrapText="true" styleClass="card-description" />
                               <ComboBox fx:id="animalComboBox"
-                                        promptText="Sélectionner un animal"
+                                        promptText="Seleccionar un animal"
                                         maxWidth="Infinity"
                                         onAction="#handleAnimalChange" />
                            </children>
@@ -60,11 +60,11 @@
                         <VBox spacing="12.0" HBox.hgrow="ALWAYS" styleClass="card">
                            <children>
                               <Label text="02  MOTIF" styleClass="card-kicker" />
-                              <Label text="Motif de la visite" styleClass="card-title" />
+                              <Label text="Motivo de la visita" styleClass="card-title" />
                               <Label text="Indique la raison de la consultation."
                                      wrapText="true" styleClass="card-description" />
                               <ComboBox fx:id="motivoComboBox"
-                                        promptText="Sélectionner un motif"
+                                        promptText="Seleccionar un motivo"
                                         maxWidth="Infinity"
                                         onAction="#handleMotivoChange" />
                               <TextField fx:id="otroField"
@@ -77,16 +77,16 @@
 
                   <VBox spacing="12.0" styleClass="card">
                      <children>
-                        <Label text="03  DISPONIBILITÉS" styleClass="card-kicker" />
-                        <Label text="Choisir un créneau" styleClass="card-title" />
-                        <Label text="Les créneaux proposés correspondent à l'animal et au motif choisis."
+                        <Label text="03  DISPONIBILIDAD" styleClass="card-kicker" />
+                        <Label text="Elegir un horario" styleClass="card-title" />
+                        <Label text="Los horarios disponibles corresponden al animal y al motivo seleccionados."
                                wrapText="true" styleClass="card-description" />
                         <HBox alignment="CENTER_LEFT" spacing="14.0">
                            <children>
                               <ComboBox fx:id="citaComboBox"
-                                        promptText="Sélectionne un animal et un motif"
+                                        promptText="Selecciona un animal y un motivo"
                                         maxWidth="Infinity" HBox.hgrow="ALWAYS" />
-                              <Button fx:id="confirmButton" text="Réserver le rendez-vous"
+                              <Button fx:id="confirmButton" text="Reservar la cita"
                                       onAction="#handleConfirmCita" styleClass="primary-button" />
                            </children>
                         </HBox>
@@ -101,12 +101,12 @@
                            <children>
                               <VBox spacing="4.0" HBox.hgrow="ALWAYS">
                                  <children>
-                                    <Label text="Mes rendez-vous" styleClass="card-title" />
-                                    <Label text="Retrouve ici les rendez-vous de tes animaux."
+                                    <Label text="Mis citas" styleClass="card-title" />
+                                    <Label text="Consulta aquí las citas de tus mascotas."
                                            wrapText="true" styleClass="card-description" />
                                  </children>
                               </VBox>
-                              <Button fx:id="cancelButton" text="Annuler le rendez-vous sélectionné"
+                              <Button fx:id="cancelButton" text="Cancelar la cita seleccionada"
                                       onAction="#handleCancelCita" disable="true"
                                       styleClass="secondary-button" />
                            </children>
