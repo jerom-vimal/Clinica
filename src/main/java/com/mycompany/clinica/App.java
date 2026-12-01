@@ -29,8 +29,8 @@ public class App extends Application {
         if ("secondary".equals(fxml)) {
             scene.getWindow().sizeToScene();
         } else {
-            scene.setWidth(640);
-            scene.setHeight(480);
+            scene.getWindow().setWidth(640);
+            scene.getWindow().setHeight(480);
         }
     }
 
