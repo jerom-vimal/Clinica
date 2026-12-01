@@ -74,17 +74,21 @@ public class SecondaryController {
 
         animalToggleGroup.selectedToggleProperty().addListener(
                 (observable, anterior, seleccionado) -> {
-                    animalSeleccionado = seleccionado == null
-                            ? null
-                            : (Animal) ((ToggleButton) seleccionado).getUserData();
+                    if (seleccionado == null) {
+                        animalSeleccionado = null;
+                    } else {
+                        animalSeleccionado = (Animal) ((ToggleButton) seleccionado).getUserData();
+                    }
                     actualizarCitasDisponibles();
                 }
         );
         motivoToggleGroup.selectedToggleProperty().addListener(
                 (observable, anterior, seleccionado) -> {
-                    motivoSeleccionado = seleccionado == null
-                            ? null
-                            : (Motivo) ((ToggleButton) seleccionado).getUserData();
+                    if (seleccionado == null) {
+                        motivoSeleccionado = null;
+                    } else {
+                        motivoSeleccionado = (Motivo) ((ToggleButton) seleccionado).getUserData();
+                    }
                     actualizarCampoOtroMotivo();
                     actualizarCitasDisponibles();
                 }
