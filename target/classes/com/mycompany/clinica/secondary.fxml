@@ -10,6 +10,7 @@
 <?import javafx.scene.layout.BorderPane?>
 <?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.TilePane?>
 <?import javafx.scene.layout.VBox?>
 
 <BorderPane prefWidth="1000.0" prefHeight="760.0"
@@ -51,10 +52,9 @@
                               <Label text="Elegir un animal" styleClass="card-title" />
                               <Label text="Selecciona el animal que requiere atención."
                                      wrapText="true" styleClass="card-description" />
-                              <ComboBox fx:id="animalComboBox"
-                                        promptText="Seleccionar un animal"
-                                        maxWidth="Infinity"
-                                        onAction="#handleAnimalChange" />
+                              <TilePane fx:id="animalCardsPane" hgap="10.0" vgap="10.0"
+                                        prefColumns="2" prefTileWidth="180.0"
+                                        prefTileHeight="76.0" />
                            </children>
                         </VBox>
                         <VBox spacing="12.0" HBox.hgrow="ALWAYS" styleClass="card">
@@ -63,10 +63,9 @@
                               <Label text="Motivo de la visita" styleClass="card-title" />
                               <Label text="Indique la raison de la consultation."
                                      wrapText="true" styleClass="card-description" />
-                              <ComboBox fx:id="motivoComboBox"
-                                        promptText="Seleccionar un motivo"
-                                        maxWidth="Infinity"
-                                        onAction="#handleMotivoChange" />
+                              <TilePane fx:id="motivoCardsPane" hgap="10.0" vgap="10.0"
+                                        prefColumns="2" prefTileWidth="180.0"
+                                        prefTileHeight="76.0" />
                               <TextField fx:id="otroField"
                                          promptText="Précise le motif..."
                                          visible="false" managed="false" />

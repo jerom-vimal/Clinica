@@ -10,22 +10,28 @@ import java.util.ArrayList;
 import java.util.List;
 
 import javafx.fxml.FXML;
+import javafx.geometry.Pos;
 import javafx.scene.control.Button;
 import javafx.scene.control.ComboBox;
+import javafx.scene.control.ContentDisplay;
 import javafx.scene.control.Label;
 import javafx.scene.control.ListCell;
 import javafx.scene.control.ListView;
+import javafx.scene.control.ToggleButton;
+import javafx.scene.control.ToggleGroup;
 import javafx.scene.control.TextField;
+import javafx.scene.layout.TilePane;
+import javafx.scene.layout.VBox;
 
 public class SecondaryController {
 
     private static final String DB_URL = "jdbc:sqlite:C:\\Users\\jerom\\OneDrive\\Documents\\INSA_COUR\\4IF\\Mexico\\POM\\Proyecto\\Clinica\\base.db";
 
     @FXML
-    private ComboBox<Animal> animalComboBox;
+    private TilePane animalCardsPane;
 
     @FXML
-    private ComboBox<Motivo> motivoComboBox;
+    private TilePane motivoCardsPane;
 
     @FXML
     private TextField otroField;
@@ -50,6 +56,10 @@ public class SecondaryController {
 
     private GestorClinica gestorClinica = new GestorClinica();
     private Usuario usuarioConectado;
+    private final ToggleGroup animalToggleGroup = new ToggleGroup();
+    private final ToggleGroup motivoToggleGroup = new ToggleGroup();
+    private Animal animalSeleccionado;
+    private Motivo motivoSeleccionado;
 
     @FXML
     public void initialize() {
@@ -62,47 +72,31 @@ public class SecondaryController {
                         cancelButton.setDisable(!esProgramada(citaSeleccionada))
         );
 
-        animalComboBox.setCellFactory(listView -> crearCeldaAnimal());
-        animalComboBox.setButtonCell(crearCeldaAnimal());
-
-        motivoComboBox.setCellFactory(listView -> crearCeldaMotivo());
-        motivoComboBox.setButtonCell(crearCeldaMotivo());
-        motivoComboBox.getItems().setAll(gestorClinica.obtenerMotivos());
+        animalToggleGroup.selectedToggleProperty().addListener(
+                (observable, anterior, seleccionado) -> {
+                    animalSeleccionado = seleccionado == null
+                            ? null
+                            : (Animal) ((ToggleButton) seleccionado).getUserData();
+                    actualizarCitasDisponibles();
+                }
+        );
+        motivoToggleGroup.selectedToggleProperty().addListener(
+                (observable, anterior, seleccionado) -> {
+                    motivoSeleccionado = seleccionado == null
+                            ? null
+                            : (Motivo) ((ToggleButton) seleccionado).getUserData();
+                    actualizarCampoOtroMotivo();
+                    actualizarCitasDisponibles();
+                }
+        );
 
         citaComboBox.setCellFactory(listView -> crearCeldaCita());
         citaComboBox.setButtonCell(crearCeldaCita());
 
         cargarAnimales();
+        cargarMotivos();
         cargarCitasUsuario();
         actualizarCitasDisponibles();
-    }
-
-    private ListCell<Animal> crearCeldaAnimal() {
-        return new ListCell<Animal>() {
-            @Override
-            protected void updateItem(Animal animal, boolean empty) {
-                super.updateItem(animal, empty);
-                if (empty || animal == null) {
-                    setText(null);
-                } else {
-                    setText(animal.getNombre());
-                }
-            }
-        };
-    }
-
-    private ListCell<Motivo> crearCeldaMotivo() {
-        return new ListCell<Motivo>() {
-            @Override
-            protected void updateItem(Motivo motivo, boolean empty) {
-                super.updateItem(motivo, empty);
-                if (empty || motivo == null) {
-                    setText(null);
-                } else {
-                    setText(motivo.getDenominacacion());
-                }
-            }
-        };
     }
 
     private ListCell<Cita> crearCeldaCita() {
@@ -136,10 +130,69 @@ public class SecondaryController {
 
     private void cargarAnimales() {
         if (usuarioConectado != null) {
-            animalComboBox.getItems().setAll(
-                gestorClinica.obtenerAnimalesDeUsuario(usuarioConectado.getId_usuario())
-            );
+            for (Animal animal : gestorClinica.obtenerAnimalesDeUsuario(usuarioConectado.getId_usuario())) {
+                ToggleButton tarjeta = crearTarjetaSeleccion(
+                        animal.getNombre(),
+                        detallesAnimal(animal),
+                        animal,
+                        animalToggleGroup
+                );
+                animalCardsPane.getChildren().add(tarjeta);
+            }
         }
+    }
+
+    private void cargarMotivos() {
+        for (Motivo motivo : gestorClinica.obtenerMotivos()) {
+            String detalle = motivo.getOtra_denominacion();
+            if (detalle == null || detalle.trim().isEmpty()) {
+                detalle = "Motivo de consulta";
+            }
+            ToggleButton tarjeta = crearTarjetaSeleccion(
+                    motivo.getDenominacacion(),
+                    detalle,
+                    motivo,
+                    motivoToggleGroup
+            );
+            motivoCardsPane.getChildren().add(tarjeta);
+        }
+    }
+
+    private ToggleButton crearTarjetaSeleccion(
+            String titulo,
+            String detalle,
+            Object valor,
+            ToggleGroup grupo) {
+        Label tituloLabel = new Label(titulo);
+        tituloLabel.getStyleClass().add("selection-title");
+        Label detalleLabel = new Label(detalle);
+        detalleLabel.getStyleClass().add("selection-detail");
+        detalleLabel.setWrapText(true);
+
+        VBox contenido = new VBox(4.0, tituloLabel, detalleLabel);
+        ToggleButton tarjeta = new ToggleButton();
+        tarjeta.setToggleGroup(grupo);
+        tarjeta.setUserData(valor);
+        tarjeta.setGraphic(contenido);
+        tarjeta.setContentDisplay(ContentDisplay.GRAPHIC_ONLY);
+        tarjeta.setAlignment(Pos.CENTER_LEFT);
+        tarjeta.setAccessibleText(titulo);
+        tarjeta.setPrefWidth(180.0);
+        tarjeta.setMinHeight(76.0);
+        tarjeta.setMaxWidth(Double.MAX_VALUE);
+        tarjeta.getStyleClass().add("selection-card");
+        return tarjeta;
+    }
+
+    private String detallesAnimal(Animal animal) {
+        List<String> detalles = new ArrayList<>();
+        if (animal.getEspecie() != null && !animal.getEspecie().trim().isEmpty()) {
+            detalles.add(animal.getEspecie());
+        }
+        if (animal.getRaza() != null && !animal.getRaza().trim().isEmpty()) {
+            detalles.add(animal.getRaza());
+        }
+        return detalles.isEmpty() ? "Animal" : String.join(" · ", detalles);
     }
 
     private void cargarCitasUsuario() {
@@ -150,28 +203,19 @@ public class SecondaryController {
         }
     }
 
-    @FXML
-    private void handleAnimalChange() {
-        actualizarCitasDisponibles();
-    }
-
-    @FXML
-    private void handleMotivoChange() {
-        Motivo motivoSeleccionado = motivoComboBox.getValue();
-        boolean esOtro = motivoSeleccionado != null && "Otro".equalsIgnoreCase(motivoSeleccionado.getDenominacacion());
+    private void actualizarCampoOtroMotivo() {
+        boolean esOtro = motivoSeleccionado != null
+                && "Otro".equalsIgnoreCase(motivoSeleccionado.getDenominacacion());
         otroField.setVisible(esOtro);
         otroField.setManaged(esOtro);
         if (!esOtro) {
             otroField.clear();
         }
-        actualizarCitasDisponibles();
     }
 
     private void actualizarCitasDisponibles() {
         citaComboBox.getItems().clear();
-        Animal animal = animalComboBox.getValue();
-        Motivo motivo = motivoComboBox.getValue();
-        boolean filtrosCompletos = animal != null && motivo != null;
+        boolean filtrosCompletos = animalSeleccionado != null && motivoSeleccionado != null;
         citaComboBox.setDisable(!filtrosCompletos);
 
         if (!filtrosCompletos) {
@@ -179,7 +223,7 @@ public class SecondaryController {
             return;
         }
 
-        List<Cita> citas = obtenerCitasDisponibles(animal, motivo);
+        List<Cita> citas = obtenerCitasDisponibles(animalSeleccionado, motivoSeleccionado);
         citaComboBox.getItems().setAll(citas);
         if (citas.isEmpty()) {
             citaComboBox.setPromptText("No hay citas disponibles");
@@ -261,8 +305,8 @@ public class SecondaryController {
 
     @FXML
     private void handleConfirmCita() {
-        Animal animal = animalComboBox.getValue();
-        Motivo motivo = motivoComboBox.getValue();
+        Animal animal = animalSeleccionado;
+        Motivo motivo = motivoSeleccionado;
         Cita cita = citaComboBox.getValue();
 
         if (animal == null || motivo == null || cita == null) {

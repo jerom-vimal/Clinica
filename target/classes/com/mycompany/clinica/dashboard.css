@@ -60,6 +60,41 @@
     -fx-background-color: #ffffff;
 }
 
+.selection-card {
+    -fx-background-color: #ffffff;
+    -fx-background-radius: 10px;
+    -fx-border-color: #d7dfeb;
+    -fx-border-radius: 10px;
+    -fx-padding: 10px 12px;
+    -fx-cursor: hand;
+}
+
+.selection-card:hover {
+    -fx-background-color: #f5f8fd;
+    -fx-border-color: #8eadd6;
+}
+
+.selection-card:selected {
+    -fx-background-color: #eaf2ff;
+    -fx-border-color: #2874d0;
+    -fx-border-width: 2px;
+}
+
+.selection-title {
+    -fx-font-size: 14px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #172b4d;
+}
+
+.selection-detail {
+    -fx-font-size: 12px;
+    -fx-text-fill: #68778d;
+}
+
+.selection-card:selected .selection-title {
+    -fx-text-fill: #1d5eae;
+}
+
 .primary-button {
     -fx-background-color: #2874d0;
     -fx-background-radius: 8px;
