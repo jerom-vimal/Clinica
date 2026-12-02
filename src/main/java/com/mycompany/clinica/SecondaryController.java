@@ -7,7 +7,9 @@ import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.Statement;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 import javafx.fxml.FXML;
 import javafx.geometry.Pos;
@@ -25,7 +27,7 @@ import javafx.scene.layout.VBox;
 
 public class SecondaryController {
 
-    private static final String DB_URL = "jdbc:sqlite:C:\\Users\\jerom\\OneDrive\\Documents\\INSA_COUR\\4IF\\Mexico\\POM\\Proyecto\\Clinica\\base.db";
+    private static final String DB_URL = "jdbc:sqlite:C:\\Users\\robin\\OneDrive\\Documents\\robin\\5if\\prog_orientada_objeto\\proyecto\\Clinica\\base.db";
 
     @FXML
     private TilePane animalCardsPane;
@@ -60,6 +62,7 @@ public class SecondaryController {
     private final ToggleGroup motivoToggleGroup = new ToggleGroup();
     private Animal animalSeleccionado;
     private Motivo motivoSeleccionado;
+    private final Map<Integer, String> nombresAnimales = new HashMap<>();
 
     @FXML
     public void initialize() {
@@ -125,7 +128,12 @@ public class SecondaryController {
                 if (empty || cita == null) {
                     setText(null);
                 } else {
-                    setText(cita.getFecha_hora() + " - " + cita.getStatud());
+                    String detalle = cita.getFecha_hora() + " - " + cita.getStatud();
+                    String nombreAnimal = nombresAnimales.get(cita.getId_animal());
+                    if (nombreAnimal != null && !nombreAnimal.trim().isEmpty()) {
+                        detalle += " - Animal: " + nombreAnimal;
+                    }
+                    setText(detalle);
                 }
             }
         };
@@ -135,6 +143,7 @@ public class SecondaryController {
     private void cargarAnimales() {
         if (usuarioConectado != null) {
             for (Animal animal : gestorClinica.obtenerAnimalesDeUsuario(usuarioConectado.getId_usuario())) {
+                nombresAnimales.put(animal.getId_animal(), animal.getNombre());
                 ToggleButton tarjeta = crearTarjetaSeleccion(
                         animal.getNombre(),
                         detallesAnimal(animal),

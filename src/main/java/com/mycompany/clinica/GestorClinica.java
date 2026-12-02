@@ -19,7 +19,7 @@ import java.util.List;
  */
 public class GestorClinica {
 
-    private static final String DB_URL = "jdbc:sqlite:C:" + "\\Users\\jerom\\OneDrive\\Documents\\INSA_COUR\\4IF\\Mexico\\POM\\Proyecto\\Clinica\\base.db";
+    private static final String DB_URL = "jdbc:sqlite:C:" + "\\Users\\robin\\OneDrive\\Documents\\robin\\5if\\prog_orientada_objeto\\proyecto\\Clinica\\base.db";
 
     private List<Usuario> usuarios = new ArrayList<>();
     

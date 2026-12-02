@@ -14,6 +14,7 @@ import java.time.format.DateTimeFormatter;
 import java.time.format.ResolverStyle;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import javafx.fxml.FXML;
 import javafx.scene.control.Button;
 import javafx.scene.control.DatePicker;
@@ -31,10 +32,13 @@ public class VeterinarioController {
             DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
 
     @FXML
-    private ListView<CitaVeterinaria> citasListView;
+    private ListView<CitaVeterinaria> hechasListView;
 
     @FXML
-    private Button cancelButton;
+    private ListView<CitaVeterinaria> proximasListView;
+
+    @FXML
+    private Button deleteButton;
 
     @FXML
     private DatePicker availabilityDatePicker;
@@ -50,23 +54,18 @@ public class VeterinarioController {
     @FXML
     public void initialize() {
         veterinario = GestorClinica.getUsuarioConectado();
-        citasListView.setPlaceholder(new Label("No hay citas para mostrar."));
-        citasListView.setCellFactory(list -> new ListCell<CitaVeterinaria>() {
-            @Override
-            protected void updateItem(CitaVeterinaria cita, boolean empty) {
-                super.updateItem(cita, empty);
-                setText(empty || cita == null ? null : cita.toString());
-            }
-        });
-        citasListView.getSelectionModel().selectedItemProperty().addListener(
+        configurarLista(hechasListView, "No hay citas pasadas.");
+        configurarLista(proximasListView, "No hay próximas citas ni disponibilidades.");
+        proximasListView.getSelectionModel().selectedItemProperty().addListener(
                 (observable, anterior, seleccionada) ->
-                        cancelButton.setDisable(!esProgramada(seleccionada))
+                        deleteButton.setDisable(seleccionada == null)
         );
 
         if (veterinario == null || !"veterinario".equalsIgnoreCase(veterinario.getRol())) {
             statusLabel.setText("La sesión de veterinario no es válida.");
-            citasListView.setDisable(true);
-            cancelButton.setDisable(true);
+            hechasListView.setDisable(true);
+            proximasListView.setDisable(true);
+            deleteButton.setDisable(true);
             availabilityDatePicker.setDisable(true);
             availabilityTimeField.setDisable(true);
             return;
@@ -74,8 +73,20 @@ public class VeterinarioController {
         cargarCitas();
     }
 
+    private void configurarLista(ListView<CitaVeterinaria> lista, String textoVacio) {
+        lista.setPlaceholder(new Label(textoVacio));
+        lista.setCellFactory(view -> new ListCell<CitaVeterinaria>() {
+            @Override
+            protected void updateItem(CitaVeterinaria cita, boolean empty) {
+                super.updateItem(cita, empty);
+                setText(empty || cita == null ? null : cita.toString());
+            }
+        });
+    }
+
     private void cargarCitas() {
         String sql = "SELECT c.id_cita, c.fecha_hora, c.status, c.id_animal, c.id_veto, c.id_motivo, "
+                + "CASE WHEN datetime(c.fecha_hora) < datetime(?) THEN 1 ELSE 0 END AS es_pasada, "
                 + "a.nombre AS animal_nombre, u.nombre AS cliente_nombre, u.apellido AS cliente_apellido, "
                 + "m.denominacion AS motivo_nombre "
                 + "FROM Cita c "
@@ -83,13 +94,15 @@ public class VeterinarioController {
                 + "LEFT JOIN Usuario u ON u.id_usuario = a.id_usuario "
                 + "LEFT JOIN Motivo m ON m.id_motivo = c.id_motivo "
                 + "WHERE c.id_veto = ? ORDER BY c.fecha_hora";
-        List<CitaVeterinaria> citas = new ArrayList<>();
+        List<CitaVeterinaria> citasHechas = new ArrayList<>();
+        List<CitaVeterinaria> proximasCitas = new ArrayList<>();
         try (Connection cnx = DriverManager.getConnection(DB_URL);
                 PreparedStatement cmd = cnx.prepareStatement(sql)) {
-            cmd.setInt(1, veterinario.getId_usuario());
+            cmd.setString(1, LocalDateTime.now().format(DATE_TIME_FORMAT));
+            cmd.setInt(2, veterinario.getId_usuario());
             try (ResultSet rst = cmd.executeQuery()) {
                 while (rst.next()) {
-                    citas.add(new CitaVeterinaria(
+                    CitaVeterinaria cita = new CitaVeterinaria(
                             rst.getInt("id_cita"),
                             rst.getString("fecha_hora"),
                             rst.getString("status"),
@@ -99,10 +112,19 @@ public class VeterinarioController {
                             rst.getString("animal_nombre"),
                             nombreCompleto(rst.getString("cliente_nombre"), rst.getString("cliente_apellido")),
                             rst.getString("motivo_nombre")
-                    ));
+                    );
+                    String estado = cita.getStatud() == null
+                            ? "" : cita.getStatud().trim().toLowerCase(Locale.ROOT);
+                    boolean esPasada = rst.getInt("es_pasada") == 1;
+                    if ("hecho".equals(estado) || (esPasada && !"disponible".equals(estado))) {
+                        citasHechas.add(cita);
+                    } else if (!esPasada && !"cancelada".equals(estado)) {
+                        proximasCitas.add(cita);
+                    }
                 }
             }
-            citasListView.getItems().setAll(citas);
+            hechasListView.getItems().setAll(citasHechas);
+            proximasListView.getItems().setAll(proximasCitas);
         } catch (SQLException ex) {
             System.err.println("Error al cargar las citas del veterinario: " + ex.getMessage());
             statusLabel.setText("No se pudieron cargar las citas.");
@@ -110,29 +132,27 @@ public class VeterinarioController {
     }
 
     @FXML
-    private void handleCancelCita() {
-        CitaVeterinaria cita = citasListView.getSelectionModel().getSelectedItem();
-        if (!esProgramada(cita)) {
-            statusLabel.setText("Selecciona una cita programada para cancelarla.");
+    private void handleDeleteCita() {
+        CitaVeterinaria cita = proximasListView.getSelectionModel().getSelectedItem();
+        if (cita == null) {
+            statusLabel.setText("Selecciona una cita o disponibilidad para eliminarla.");
             return;
         }
 
-        String sql = "UPDATE Cita SET status = 'Cancelada' "
-                + "WHERE id_cita = ? AND id_veto = ? "
-                + "AND LOWER(TRIM(status)) = 'programada'";
+        String sql = "DELETE FROM Cita WHERE id_cita = ? AND id_veto = ?";
         try (Connection cnx = DriverManager.getConnection(DB_URL);
                 PreparedStatement cmd = cnx.prepareStatement(sql)) {
             cmd.setInt(1, cita.getId_cita());
             cmd.setInt(2, veterinario.getId_usuario());
             if (cmd.executeUpdate() == 1) {
-                statusLabel.setText("La cita fue cancelada.");
+                statusLabel.setText("La cita o disponibilidad fue eliminada.");
                 cargarCitas();
             } else {
-                statusLabel.setText("La cita ya no está programada y no se pudo cancelar.");
+                statusLabel.setText("La cita ya no existe y no se pudo eliminar.");
             }
         } catch (SQLException ex) {
-            System.err.println("Error al cancelar la cita: " + ex.getMessage());
-            statusLabel.setText("Error al cancelar la cita.");
+            System.err.println("Error al eliminar la cita: " + ex.getMessage());
+            statusLabel.setText("Error al eliminar la cita.");
         }
     }
 
@@ -187,11 +207,6 @@ public class VeterinarioController {
             return null;
         }
         return apellido == null || apellido.isEmpty() ? nombre : nombre + " " + apellido;
-    }
-
-    private boolean esProgramada(Cita cita) {
-        return cita != null && cita.getStatud() != null
-                && "Programada".equalsIgnoreCase(cita.getStatud().trim());
     }
 
     @FXML

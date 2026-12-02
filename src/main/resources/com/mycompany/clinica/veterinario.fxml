@@ -5,48 +5,100 @@
 <?import javafx.scene.control.DatePicker?>
 <?import javafx.scene.control.Label?>
 <?import javafx.scene.control.ListView?>
+<?import javafx.scene.control.ScrollPane?>
 <?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.BorderPane?>
 <?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
 <?import javafx.scene.layout.VBox?>
-<?import javafx.scene.text.Font?>
 
-<VBox alignment="CENTER" spacing="12.0" prefWidth="850.0" prefHeight="600.0"
-      xmlns="http://javafx.com/javafx/8.0.171" xmlns:fx="http://javafx.com/fxml/1"
-      fx:controller="com.mycompany.clinica.VeterinarioController">
-   <children>
-      <Label text="Panel del veterinario">
-         <font>
-            <Font name="System Bold" size="20.0" />
-         </font>
-      </Label>
-
-      <Label text="Mis citas y disponibilidades:" />
-      <ListView fx:id="citasListView" prefWidth="780.0" prefHeight="360.0" />
-
-      <Label text="Agregar una nueva disponibilidad">
-         <font>
-            <Font name="System Bold" size="15.0" />
-         </font>
-      </Label>
-      <HBox alignment="CENTER" spacing="10.0">
+<BorderPane prefWidth="1000.0" prefHeight="760.0"
+            styleClass="dashboard-root" stylesheets="@dashboard.css"
+            xmlns="http://javafx.com/javafx/21"
+            xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="com.mycompany.clinica.VeterinarioController">
+   <top>
+      <HBox alignment="CENTER_LEFT" spacing="16.0" styleClass="topbar">
+         <padding>
+            <Insets top="20.0" right="28.0" bottom="20.0" left="28.0" />
+         </padding>
          <children>
-            <DatePicker fx:id="availabilityDatePicker" promptText="Fecha" />
-            <TextField fx:id="availabilityTimeField" promptText="Hora (HH:mm)" prefWidth="130.0" />
-            <Button text="Agregar disponibilidad" onAction="#handleAddAvailability" />
+            <VBox spacing="4.0">
+               <children>
+                  <Label text="Clínica veterinaria" styleClass="brand-title" />
+                  <Label text="Espacio de gestión para veterinarios" styleClass="brand-subtitle" />
+               </children>
+            </VBox>
+            <Region HBox.hgrow="ALWAYS" />
+            <Button text="Cerrar sesión" onAction="#switchToPrimary"
+                    styleClass="secondary-button" />
          </children>
       </HBox>
+   </top>
+   <center>
+      <ScrollPane fitToWidth="true" hbarPolicy="NEVER" styleClass="dashboard-scroll">
+         <content>
+            <VBox spacing="18.0" styleClass="dashboard-content">
+               <padding>
+                  <Insets top="24.0" right="28.0" bottom="28.0" left="28.0" />
+               </padding>
+               <children>
+                  <VBox spacing="12.0" styleClass="card">
+                     <children>
+                        <Label text="01  HISTORIAL" styleClass="card-kicker" />
+                        <Label text="Citas pasadas (hechas)" styleClass="card-title" />
+                        <Label text="Consulta las citas que ya se realizaron."
+                               wrapText="true" styleClass="card-description" />
+                        <ListView fx:id="hechasListView" prefHeight="220.0"
+                                  styleClass="appointments-list" />
+                     </children>
+                  </VBox>
 
-      <Label fx:id="statusLabel" text="" wrapText="true" />
+                  <VBox spacing="12.0" styleClass="card">
+                     <children>
+                        <Label text="02  AGENDA" styleClass="card-kicker" />
+                        <HBox alignment="CENTER_LEFT" spacing="16.0">
+                           <children>
+                              <VBox spacing="4.0" HBox.hgrow="ALWAYS">
+                                 <children>
+                                    <Label text="Próximas citas y disponibilidades" styleClass="card-title" />
+                                    <Label text="Consulta las próximas citas y los horarios que tienes disponibles."
+                                           wrapText="true" styleClass="card-description" />
+                                 </children>
+                              </VBox>
+                              <Button fx:id="deleteButton" text="Eliminar cita seleccionada"
+                                      onAction="#handleDeleteCita" disable="true"
+                                      styleClass="secondary-button" />
+                           </children>
+                        </HBox>
+                        <ListView fx:id="proximasListView" prefHeight="280.0"
+                                  styleClass="appointments-list" />
+                     </children>
+                  </VBox>
 
-      <HBox alignment="CENTER" spacing="15.0">
-         <children>
-            <Button fx:id="cancelButton" text="Cancelar cita seleccionada"
-                    onAction="#handleCancelCita" disable="true" />
-            <Button text="Cerrar sesión" onAction="#switchToPrimary" />
-         </children>
-      </HBox>
-   </children>
-   <padding>
-      <Insets bottom="20.0" left="20.0" right="20.0" top="20.0" />
-   </padding>
-</VBox>
+                  <VBox spacing="12.0" styleClass="card">
+                     <children>
+                        <Label text="03  DISPONIBILIDAD" styleClass="card-kicker" />
+                        <Label text="Agregar un horario disponible" styleClass="card-title" />
+                        <Label text="Indica la fecha y la hora en que puedes recibir una consulta."
+                               wrapText="true" styleClass="card-description" />
+                        <HBox alignment="CENTER_LEFT" spacing="12.0">
+                           <children>
+                              <DatePicker fx:id="availabilityDatePicker" promptText="Fecha"
+                                          prefWidth="220.0" />
+                              <TextField fx:id="availabilityTimeField" promptText="Hora (HH:mm)"
+                                         prefWidth="160.0" />
+                              <Button text="Agregar disponibilidad" onAction="#handleAddAvailability"
+                                      styleClass="primary-button" />
+                           </children>
+                        </HBox>
+                        <Label fx:id="statusLabel" text="" wrapText="true"
+                               styleClass="status-label" />
+                     </children>
+                  </VBox>
+               </children>
+            </VBox>
+         </content>
+      </ScrollPane>
+   </center>
+</BorderPane>

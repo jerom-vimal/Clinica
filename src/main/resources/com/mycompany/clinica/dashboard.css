@@ -52,12 +52,18 @@
 }
 
 .combo-box,
+.date-picker,
 .text-field {
     -fx-pref-height: 40px;
     -fx-background-radius: 8px;
     -fx-border-radius: 8px;
     -fx-border-color: #d7dfeb;
     -fx-background-color: #ffffff;
+}
+
+.date-picker > .text-field {
+    -fx-border-color: transparent;
+    -fx-background-color: transparent;
 }
 
 .selection-card {
