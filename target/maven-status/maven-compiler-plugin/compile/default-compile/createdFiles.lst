@@ -10,5 +10,6 @@ com\mycompany\clinica\Animal.class
 module-info.class
 com\mycompany\clinica\App.class
 com\mycompany\clinica\Motivo.class
+com\mycompany\clinica\AddAnimalController.class
 com\mycompany\clinica\GestorClinica.class
 com\mycompany\clinica\PrimaryController.class

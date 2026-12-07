@@ -155,6 +155,11 @@ public class SecondaryController {
         }
     }
 
+    @FXML
+    private void openAddAnimal() throws IOException {
+        App.setRoot("add-animal");
+    }
+
     private void cargarMotivos() {
         for (Motivo motivo : gestorClinica.obtenerMotivos()) {
             String detalle = motivo.getOtra_denominacion();

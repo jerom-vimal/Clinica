@@ -8,7 +8,9 @@ import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.sql.Connection;
 import java.sql.DriverManager;
+import java.sql.PreparedStatement;
 import java.sql.ResultSet;
+import java.sql.SQLException;
 import java.sql.Statement;
 import java.util.ArrayList;
 import java.util.List;
@@ -130,6 +132,25 @@ public class GestorClinica {
             System.err.println(ex.getMessage());
         }
         return lista;
+    }
+
+    public void agregarAnimal(String nombre, String especie, String raza, int idUsuario) throws SQLException {
+        Connection cnx = abrirConexion();
+        if (cnx == null) {
+            throw new SQLException("No se pudo conectar con la base de datos.");
+        }
+
+        String sql = "INSERT INTO Animal (nombre, especie, raza, id_usuario) VALUES (?, ?, ?, ?)";
+        try (Connection conexion = cnx;
+                PreparedStatement cmd = conexion.prepareStatement(sql)) {
+            cmd.setString(1, nombre);
+            cmd.setString(2, especie);
+            cmd.setString(3, raza);
+            cmd.setInt(4, idUsuario);
+            if (cmd.executeUpdate() != 1) {
+                throw new SQLException("No se pudo guardar el animal.");
+            }
+        }
     }
 
     public List<Motivo> obtenerMotivos() {

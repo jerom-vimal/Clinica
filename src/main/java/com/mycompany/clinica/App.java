@@ -26,11 +26,11 @@ public class App extends Application {
 
     static void setRoot(String fxml) throws IOException {
         scene.setRoot(loadFXML(fxml));
-        if ("secondary".equals(fxml)) {
-            scene.getWindow().sizeToScene();
-        } else {
+        if ("primary".equals(fxml)) {
             scene.getWindow().setWidth(640);
             scene.getWindow().setHeight(480);
+        } else {
+            scene.getWindow().sizeToScene();
         }
     }
 
