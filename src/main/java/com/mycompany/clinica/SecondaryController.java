@@ -5,6 +5,7 @@ import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
+import java.sql.SQLException;
 import java.sql.Statement;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -13,7 +14,9 @@ import java.util.Map;
 
 import javafx.fxml.FXML;
 import javafx.geometry.Pos;
+import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
+import javafx.scene.control.ButtonType;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.ContentDisplay;
 import javafx.scene.control.Label;
@@ -51,6 +54,9 @@ public class SecondaryController {
     private Button confirmButton;
 
     @FXML
+    private Button deleteAnimalButton;
+
+    @FXML
     private Button cancelButton;
 
     @FXML
@@ -82,6 +88,7 @@ public class SecondaryController {
                     } else {
                         animalSeleccionado = (Animal) ((ToggleButton) seleccionado).getUserData();
                     }
+                    deleteAnimalButton.setDisable(seleccionado == null);
                     actualizarCitasDisponibles();
                 }
         );
@@ -158,6 +165,51 @@ public class SecondaryController {
     @FXML
     private void openAddAnimal() throws IOException {
         App.setRoot("add-animal");
+    }
+
+    @FXML
+    private void handleDeleteAnimal() {
+        if (animalSeleccionado == null) {
+            statusLabel.setText("Selecciona primero el animal que quieres eliminar.");
+            return;
+        }
+        if (usuarioConectado == null) {
+            statusLabel.setText("No hay un usuario conectado.");
+            return;
+        }
+
+        Alert confirmation = new Alert(Alert.AlertType.CONFIRMATION);
+        confirmation.initOwner(deleteAnimalButton.getScene().getWindow());
+        confirmation.setTitle("Eliminar animal");
+        confirmation.setHeaderText("¿Eliminar a " + animalSeleccionado.getNombre() + "?");
+        confirmation.setContentText("Esta acción no se puede deshacer.");
+        if (confirmation.showAndWait().orElse(ButtonType.CANCEL) != ButtonType.OK) {
+            return;
+        }
+
+        Animal animal = animalSeleccionado;
+        ToggleButton tarjeta = (ToggleButton) animalToggleGroup.getSelectedToggle();
+        try {
+            boolean eliminado = gestorClinica.eliminarAnimalSiSinCitas(
+                    animal.getId_animal(),
+                    usuarioConectado.getId_usuario()
+            );
+            if (!eliminado) {
+                statusLabel.setText(
+                        "No se puede eliminar este animal porque tiene citas registradas."
+                );
+                return;
+            }
+
+            animalToggleGroup.selectToggle(null);
+            animalToggleGroup.getToggles().remove(tarjeta);
+            animalCardsPane.getChildren().remove(tarjeta);
+            nombresAnimales.remove(animal.getId_animal());
+            statusLabel.setText("Animal eliminado correctamente.");
+        } catch (SQLException ex) {
+            System.err.println("No se pudo eliminar el animal: " + ex.getMessage());
+            statusLabel.setText("No se pudo eliminar el animal. Inténtalo de nuevo.");
+        }
     }
 
     private void cargarMotivos() {

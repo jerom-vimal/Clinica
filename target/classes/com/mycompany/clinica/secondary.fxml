@@ -55,9 +55,18 @@
                               <TilePane fx:id="animalCardsPane" hgap="10.0" vgap="10.0"
                                         prefColumns="2" prefTileWidth="180.0"
                                         prefTileHeight="76.0" />
-                              <Button text="Añadir un animal"
-                                      onAction="#openAddAnimal"
-                                      styleClass="secondary-button" />
+                              <HBox spacing="8.0">
+                                 <children>
+                                    <Button text="Añadir un animal"
+                                            onAction="#openAddAnimal"
+                                            styleClass="secondary-button" />
+                                    <Button fx:id="deleteAnimalButton"
+                                            text="Eliminar seleccionado"
+                                            onAction="#handleDeleteAnimal"
+                                            disable="true"
+                                            styleClass="danger-button" />
+                                 </children>
+                              </HBox>
                            </children>
                         </VBox>
                         <VBox spacing="12.0" HBox.hgrow="ALWAYS" styleClass="card">

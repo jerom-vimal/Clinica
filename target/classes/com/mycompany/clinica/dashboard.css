@@ -153,6 +153,23 @@
     -fx-opacity: 0.5;
 }
 
+.danger-button {
+    -fx-background-color: #fff0ef;
+    -fx-background-radius: 8px;
+    -fx-text-fill: #a93226;
+    -fx-font-weight: bold;
+    -fx-padding: 10px 12px;
+    -fx-cursor: hand;
+}
+
+.danger-button:hover {
+    -fx-background-color: #fbdad7;
+}
+
+.danger-button:disabled {
+    -fx-opacity: 0.5;
+}
+
 .status-label {
     -fx-text-fill: #315d91;
 }

@@ -153,6 +153,59 @@ public class GestorClinica {
         }
     }
 
+    public boolean eliminarAnimalSiSinCitas(int idAnimal, int idUsuario) throws SQLException {
+        Connection cnx = abrirConexion();
+        if (cnx == null) {
+            throw new SQLException("No se pudo conectar con la base de datos.");
+        }
+
+        try (Connection conexion = cnx) {
+            conexion.setAutoCommit(false);
+            try {
+                String comprobarAnimal = "SELECT 1 FROM Animal WHERE id_animal = ? AND id_usuario = ?";
+                try (PreparedStatement cmd = conexion.prepareStatement(comprobarAnimal)) {
+                    cmd.setInt(1, idAnimal);
+                    cmd.setInt(2, idUsuario);
+                    try (ResultSet resultado = cmd.executeQuery()) {
+                        if (!resultado.next()) {
+                            throw new SQLException("El animal no existe o no pertenece a este usuario.");
+                        }
+                    }
+                }
+
+                String comprobarCitas = "SELECT COUNT(*) FROM Cita WHERE id_animal = ?";
+                try (PreparedStatement cmd = conexion.prepareStatement(comprobarCitas)) {
+                    cmd.setInt(1, idAnimal);
+                    try (ResultSet resultado = cmd.executeQuery()) {
+                        if (resultado.next() && resultado.getInt(1) > 0) {
+                            conexion.rollback();
+                            return false;
+                        }
+                    }
+                }
+
+                String eliminar = "DELETE FROM Animal WHERE id_animal = ? AND id_usuario = ?";
+                try (PreparedStatement cmd = conexion.prepareStatement(eliminar)) {
+                    cmd.setInt(1, idAnimal);
+                    cmd.setInt(2, idUsuario);
+                    if (cmd.executeUpdate() != 1) {
+                        throw new SQLException("No se pudo eliminar el animal.");
+                    }
+                }
+
+                conexion.commit();
+                return true;
+            } catch (SQLException ex) {
+                try {
+                    conexion.rollback();
+                } catch (SQLException rollbackError) {
+                    ex.addSuppressed(rollbackError);
+                }
+                throw ex;
+            }
+        }
+    }
+
     public List<Motivo> obtenerMotivos() {
         List<Motivo> lista = new ArrayList<>();
         Connection cnx = abrirConexion();
