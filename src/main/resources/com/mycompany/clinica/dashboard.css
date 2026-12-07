@@ -51,6 +51,28 @@
     -fx-text-fill: #172b4d;
 }
 
+.login-content {
+    -fx-background-color: transparent;
+}
+
+.login-card {
+    -fx-padding: 26px;
+}
+
+.login-title {
+    -fx-font-size: 24px;
+}
+
+.login-field-label {
+    -fx-font-size: 12px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #405570;
+}
+
+.login-error {
+    -fx-text-fill: #c0392b;
+}
+
 .combo-box,
 .date-picker,
 .text-field {

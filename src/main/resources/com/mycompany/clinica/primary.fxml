@@ -5,28 +5,71 @@
 <?import javafx.scene.control.Label?>
 <?import javafx.scene.control.PasswordField?>
 <?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.StackPane?>
 <?import javafx.scene.layout.VBox?>
-<?import javafx.scene.text.Font?>
 
+<BorderPane prefWidth="640.0" prefHeight="480.0"
+            styleClass="dashboard-root" stylesheets="@dashboard.css"
+            xmlns="http://javafx.com/javafx/21"
+            xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="com.mycompany.clinica.PrimaryController">
+   <top>
+      <HBox alignment="CENTER_LEFT" spacing="16.0" styleClass="topbar">
+         <padding>
+            <Insets top="18.0" right="28.0" bottom="18.0" left="28.0" />
+         </padding>
+         <children>
+            <VBox spacing="4.0">
+               <children>
+                  <Label text="Clínica veterinaria" styleClass="brand-title" />
+                  <Label text="Cuidado y bienestar para tus animales" styleClass="brand-subtitle" />
+               </children>
+            </VBox>
+            <Region HBox.hgrow="ALWAYS" />
+         </children>
+      </HBox>
+   </top>
+   <center>
+      <StackPane styleClass="login-content">
+         <padding>
+            <Insets top="26.0" right="24.0" bottom="30.0" left="24.0" />
+         </padding>
+         <children>
+            <VBox alignment="CENTER_LEFT" spacing="14.0" maxWidth="370.0"
+                  styleClass="card login-card">
+               <children>
+                  <Label text="Bienvenido" styleClass="card-title login-title" />
+                  <Label text="Inicia sesión para continuar a tu espacio."
+                         wrapText="true" styleClass="card-description" />
 
-<VBox alignment="CENTER" spacing="15.0" prefWidth="400.0" prefHeight="350.0"
-      xmlns="http://javafx.com/javafx/8.0.171" xmlns:fx="http://javafx.com/fxml/1"
-      fx:controller="com.mycompany.clinica.PrimaryController">
-   <children>
-      <Label text="Clínica Veterinaria Iniciar sesión">
-         <font>
-            <Font name="System Bold" size="18.0" />
-         </font>
-      </Label>
+                  <VBox spacing="6.0">
+                     <children>
+                        <Label text="Correo electrónico" styleClass="login-field-label" />
+                        <TextField fx:id="emailField" promptText="tu@correo.com"
+                                   maxWidth="Infinity" />
+                     </children>
+                  </VBox>
 
-      <TextField fx:id="emailField" promptText="Correo electrónico" maxWidth="250.0" />
-      <PasswordField fx:id="passwordField" promptText="Contraseña" maxWidth="250.0" />
+                  <VBox spacing="6.0">
+                     <children>
+                        <Label text="Contraseña" styleClass="login-field-label" />
+                        <PasswordField fx:id="passwordField" promptText="Introduce tu contraseña"
+                                       maxWidth="Infinity" />
+                     </children>
+                  </VBox>
 
-      <Label fx:id="errorLabel" text="" textFill="RED" />
+                  <Label fx:id="errorLabel" text="" wrapText="true"
+                         styleClass="login-error" />
 
-      <Button fx:id="loginButton" text="Iniciar sesión" onAction="#handleLogin" prefWidth="150.0" />
-   </children>
-   <padding>
-      <Insets bottom="20.0" left="20.0" right="20.0" top="20.0" />
-   </padding>
-</VBox>
+                  <Button fx:id="loginButton" text="Iniciar sesión"
+                          onAction="#handleLogin" maxWidth="Infinity"
+                          styleClass="primary-button" />
+               </children>
+            </VBox>
+         </children>
+      </StackPane>
+   </center>
+</BorderPane>
