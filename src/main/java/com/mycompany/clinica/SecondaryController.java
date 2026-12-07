@@ -19,15 +19,15 @@ import javafx.scene.control.ContentDisplay;
 import javafx.scene.control.Label;
 import javafx.scene.control.ListCell;
 import javafx.scene.control.ListView;
+import javafx.scene.control.TextField;
 import javafx.scene.control.ToggleButton;
 import javafx.scene.control.ToggleGroup;
-import javafx.scene.control.TextField;
 import javafx.scene.layout.TilePane;
 import javafx.scene.layout.VBox;
 
 public class SecondaryController {
 
-    private static final String DB_URL = "jdbc:sqlite:C:\\Users\\robin\\OneDrive\\Documents\\robin\\5if\\prog_orientada_objeto\\proyecto\\Clinica\\base.db";
+    private static final String DB_URL = "jdbc:sqlite:C:\\Users\\jerom\\OneDrive\\Documents\\INSA_COUR\\4IF\\Mexico\\POM\\Proyecto\\Clinica\\base.db";
 
     @FXML
     private TilePane animalCardsPane;
